@@ -75,3 +75,4 @@ Both requests returned a status code of 200 and the prediction I got back from t
 # Screenshots
 - [Unit Testing](screenshots/unit_test.png)
 - [Local API](screenshots/local_api.png)
+- [Continuous Integration](screenshots/continuous_integration.png)

@@ -1,29 +1,77 @@
-Working in a command line environment is recommended for ease of use with git and dvc. If on Windows, WSL1 or 2 is recommended.
+# Deploying a Scalable ML Pipeline with FastAPI
+The goal of this project is to predict if someone makes over $50K a year based on the Census Income data. I also wanted to see how the trained model can be used through an API instead of just running the model by itself.
 
 # Environment Set up (pip or conda)
-* Option 1: use the supplied file `environment.yml` to create a new environment with conda
-* Option 2: use the supplied file `requirements.txt` to create a new environment with pip
-    
+For this project I used Python 3.10.13 with a virtual environment.
+
+```bash
+python3 -m venv fastapi
+source fastapi/bin/activate
+pip install -r requirements.txt
+pip install flake8
+```
+
 ## Repositories
-* Create a directory for the project and initialize git.
-    * As you work on the code, continually commit changes. Trained models you want to use in production must be committed to GitHub.
-* Connect your local git repo to GitHub.
-* Setup GitHub Actions on your repo. You can use one of the pre-made GitHub Actions if at a minimum it runs pytest and flake8 on push and requires both to pass without error.
-    * Make sure you set up the GitHub Action to have the same version of Python as you used in development.
+https://github.com/jshek1/Deploying-a-Scalable-ML-Pipeline-with-FastAPI
+
+I set up GitHub Actions to check for Flake8 errors and run the unit tests when I push changes to GitHub.
 
 # Data
-* Download census.csv and commit it to dvc.
-* This data is messy, try to open it in pandas and see what you get.
-* To clean it, use your favorite text editor to remove all spaces.
+There are 32,561 records in the dataset. The data was already formatted without extra spaces so I did not have to make that change. I kept the original records and split the data 80/20 using stratification due to the difference in size between the two income groups.
+
+Data source: https://archive.ics.uci.edu/ml/datasets/census+income
 
 # Model
-* Using the starter code, write a machine learning model that trains on the clean data and saves the model. Complete any function that has been started.
-* Write unit tests for at least 3 functions in the model code.
-* Write a function that outputs the performance of the model on slices of the data.
-    * Suggestion: for simplicity, the function can just output the performance on slices of just the categorical features.
-* Write a model card using the provided template.
+I used Random Forest Classifier for this project. One reason I went with this model is that I did not have to scale the numerical features.
+
+To train the model and save the files:
+
+```bash
+python train_model.py
+```
+
+The results I got from the test data:
+
+| Metric | Score |
+|---|---:|
+| Precision | 0.7353 |
+| Recall | 0.6378 |
+| F1 | 0.6831 |
+
+Recall is something I would want to improve since the model is missing around 36% of the actual over $50K group. I also checked 101 slices of the data to see where the model did better or worse.
+
+The individual results are in slice_output.txt and I went into more detail about the model in model_card.md.
+
+## Unit Testing
+I created three tests for the metrics, model training and inference. All three passed during local testing.
+
+```bash
+pytest test_ml.py -v
+```
+
+I also checked all the Python files for Flake8 violations.
+
+```bash
+flake8 $(git ls-files '*.py') --count --max-complexity=10 --max-line-length=127 --statistics
+```
 
 # API Creation
-*  Create a RESTful API using FastAPI this must implement:
-    * GET on the root giving a welcome message.
-    * POST that does model inference.
+I used FastAPI with a GET request for the welcome message and a POST request to make a prediction using the saved model.
+
+Start the server:
+
+```bash
+uvicorn main:app --reload
+```
+
+With the server running, open another terminal and activate the same environment before running:
+
+```bash
+python local_api.py
+```
+
+Both requests returned a status code of 200 and the prediction I got back from the sample data was <=50K.
+
+# Screenshots
+- [Unit Testing](screenshots/unit_test.png)
+- [Local API](screenshots/local_api.png)

@@ -37,7 +37,6 @@ def test_train_model():
     assert hasattr(model, "classes_")
 
 # TODO: implement the third test. Change the function name and input as needed
-# TODO: implement the third test. Change the function name and input as needed
 
 
 def test_inference():
